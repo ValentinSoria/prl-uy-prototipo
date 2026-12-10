@@ -10,7 +10,7 @@ Todos los resultados son **mediciones de laboratorio** en el entorno de desarrol
 |---|---|---|
 | Tipos (TypeScript estricto) | `tsc --noEmit` | Sin errores |
 | Build de producción | `next build` | Exitoso, sin advertencias |
-| Unitarias e integración | Vitest | **48 de 48** aprobadas (9 archivos) |
+| Unitarias e integración | Vitest | **50 de 50** aprobadas (9 archivos) |
 | Punta a punta | Playwright (escritorio 1440 px y Pixel 7) | **13 de 13** aprobadas |
 | Punta a punta por IP de red (como un celular en el mismo Wi‑Fi) | Playwright con `E2E_BASE_URL=http://IP:3100` | **13 de 13** aprobadas, después de la corrección de la sección 3 |
 | Recorrido de la tienda | Script Playwright | **80 de 80** páginas con estado 200, sin errores de consola y sin enlaces vacíos ni anclas rotas |
@@ -31,11 +31,18 @@ Las pruebas de integración corren contra una base Postgres real **en memoria** 
 | `rules.test.ts` (11) | Zonas de envío (prioridad de localidad, departamento y comodín; tildes); envío gratis solo en el método estándar; descuentos (porcentaje, monto, envío; vencidos, futuros, agotados, mínimo); cuotas por medio; máquinas de estado de pedido y pago |
 | `csv.test.ts` (4) | Neutralización de fórmulas (inyección CSV); BOM y CRLF para Excel; lectura con coma o punto y coma, comillas y saltos de línea; ida y vuelta |
 | `utils.test.ts` (2) | Identificadores únicos (UUID v4) también en contextos no seguros (`http://IP`), sin `crypto.randomUUID` |
-| `site.test.ts` (3) | Dirección del sitio: `SITE_URL` tiene prioridad; si falta, se usa el dominio de producción de Vercel; sin configuración, `localhost` |
+| `site.test.ts` (5) | Dirección del sitio: `SITE_URL` tiene prioridad; si falta, se usa el dominio de producción de Vercel; sin configuración, `localhost`. URL de la base: `DATABASE_URL`, `POSTGRES_URL` o sus variantes con prefijo |
 | `access.test.ts` (4) | Contraseña de acceso: token estable que cambia con la contraseña o el secreto; comparación en tiempo constante; solo redirige a rutas internas. La lista de fotos editoriales coincide con la carpeta |
 | `media.integration.test.ts` (3) | Fotos subidas en la base: se guardan y devuelven los mismos bytes, aparecen en la biblioteca, la validación de contenidos las reconoce, se rechazan nombres inválidos y se borran |
 | `structured.test.ts` (5) | Formularios de configuración: conservación de tipos, números inválidos, campos de solo lectura, bloqueo del modo producción, alta y baja de elementos |
 | `orders.integration.test.ts` (9) | Seed de 30 a 40 productos marcados demo; **sin sobreventa con compras simultáneas**; idempotencia del checkout; rechazo de total adulterado; cuotas por encima del máximo; webhook repetido aplicado una sola vez y descuento de stock; firma HMAC; vencimiento de reservas; stock por debajo de lo reservado |
+
+### Verificación con PostgreSQL 16 real
+
+Además de PGlite, se probó la aplicación contra un servidor PostgreSQL 16 local, tal como se conectaría Neon en Vercel:
+
+- **Variable con prefijo.** Con la URL de la base en `STORAGE_DATABASE_URL`, el build de producción aplicó las 4 migraciones y cargó el catálogo (34 productos). Después, las 13 pruebas E2E pasaron contra esa base.
+- **Arranque simultáneo.** Cuatro servidores arrancaron a la vez contra una base vacía y consultaron `/api/health` en paralelo. Los cuatro respondieron bien y la base quedó con una sola carga de datos: 4 migraciones, 34 productos, 3 usuarios del panel y 13 pedidos demo. No hubo duplicados ni errores. Esto confirma que el candado de migración funciona.
 
 ## 3. Pruebas de punta a punta (Playwright, build de producción)
 

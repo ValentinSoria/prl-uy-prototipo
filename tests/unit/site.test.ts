@@ -24,3 +24,18 @@ describe("siteUrl", () => {
     expect(isHttps()).toBe(false);
   });
 });
+
+describe("databaseUrl", () => {
+  it("usa DATABASE_URL, luego POSTGRES_URL", async () => {
+    const { databaseUrl } = await import("@/lib/server/db/client");
+    expect(databaseUrl({ DATABASE_URL: "postgres://a", POSTGRES_URL: "postgres://b" })).toBe("postgres://a");
+    expect(databaseUrl({ POSTGRES_URL: "postgres://b" })).toBe("postgres://b");
+  });
+
+  it("acepta las variables con prefijo que agrega Vercel", async () => {
+    const { databaseUrl } = await import("@/lib/server/db/client");
+    expect(databaseUrl({ STORAGE_POSTGRES_URL: "postgres://p", STORAGE_DATABASE_URL: "postgres://d", STORAGE_DATABASE_URL_UNPOOLED: "postgres://u" })).toBe("postgres://d");
+    expect(databaseUrl({ STORAGE_POSTGRES_URL: "postgres://p" })).toBe("postgres://p");
+    expect(databaseUrl({ PATH: "/bin" })).toBeUndefined();
+  });
+});

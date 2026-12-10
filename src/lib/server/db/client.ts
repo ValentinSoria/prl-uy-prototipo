@@ -45,9 +45,7 @@ export async function tx<T>(fn: (q: Queryable) => Promise<T>): Promise<T> {
 }
 
 async function init(): Promise<Database> {
-  // DATABASE_URL (Neon, Supabase, Postgres propio) o POSTGRES_URL (nombre que usan
-  // algunas integraciones de Vercel). Sin ninguna: PGlite local.
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const url = databaseUrl();
   let database: Database;
   if (url) {
     const { Pool } = await import("pg");
@@ -133,8 +131,36 @@ async function init(): Promise<Database> {
     };
   }
   const { migrate } = await import("./migrate");
-  await migrate(database);
   const { seedIfEmpty } = await import("./seed");
-  await seedIfEmpty(database);
+  if (database.kind === "postgres") {
+    // Varias instancias (funciones de Vercel, workers del build) pueden arrancar a la
+    // vez contra una base vacía. Un candado de transacción las pone en fila: la primera
+    // migra y siembra; las demás esperan y encuentran todo hecho. Funciona también
+    // detrás de un pooler en modo transacción (Neon), porque todo ocurre en una sola.
+    await database.tx(async (t) => {
+      await t.query("select pg_advisory_xact_lock($1)", [MIGRATION_LOCK]);
+      const inTx: Database = { kind: "postgres", query: t.query, exec: t.exec, tx: (fn) => fn(t) };
+      await migrate(inTx);
+      await seedIfEmpty(inTx);
+    });
+  } else {
+    await migrate(database);
+    await seedIfEmpty(database);
+  }
   return database;
+}
+
+const MIGRATION_LOCK = 724_150_301;
+
+/**
+ * URL de Postgres: DATABASE_URL (Neon, Supabase, propio) o POSTGRES_URL. Las
+ * integraciones de Vercel pueden agregar un prefijo (p. ej. STORAGE_DATABASE_URL),
+ * así que también se aceptan esas variantes. Sin ninguna: PGlite local.
+ */
+export function databaseUrl(env: Record<string, string | undefined> = process.env): string | undefined {
+  if (env.DATABASE_URL) return env.DATABASE_URL;
+  if (env.POSTGRES_URL) return env.POSTGRES_URL;
+  const keys = Object.keys(env).sort();
+  const key = keys.find((k) => k.endsWith("_DATABASE_URL") && env[k]) ?? keys.find((k) => k.endsWith("_POSTGRES_URL") && env[k]);
+  return key ? env[key] : undefined;
 }
