@@ -1,10 +1,9 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync } from "node:fs";
-import path from "node:path";
 import type { FieldHints } from "@/components/admin/structured-hints";
+import { EDITORIAL_MEDIA } from "@/data/editorial-media";
 import { q } from "./db/client";
-import { uploadsDir } from "./uploads";
+import { uploadNames } from "./uploads";
 
 /**
  * Lectura de formularios estructurados: el valor vigente define la forma y los
@@ -118,6 +117,7 @@ export function parseStructured(current: unknown, defaults: unknown, fd: FormDat
 /** Recorre el valor y aplica las validaciones comunes (enlaces, imágenes, productos). */
 export async function validateCommon(value: unknown, h: FieldHints) {
   const errors: string[] = [];
+  const uploads = new Set(await uploadNames());
   const productRefs = new Set<string>();
   const label = (k: string) => h.labels[k] ?? k;
   const walk = (v: unknown, where: string) => {
@@ -127,7 +127,7 @@ export async function validateCommon(value: unknown, h: FieldHints) {
       if (k === "href" && typeof x === "string" && x && !/^\/[^\s]*$|^https:\/\/[^\s]+$/.test(x)) errors.push(`${where}${label(k)}: usá una ruta interna (/…) o una dirección https://.`);
       if (/^image/.test(k) && !/Alt$/.test(k) && typeof x === "string") {
         if (!x) errors.push(`${where}${label(k)}: elegí una imagen.`);
-        else if (!mediaExists(x)) errors.push(`${where}${label(k)}: no existe la imagen «${x}».`);
+        else if (!mediaExists(x, uploads)) errors.push(`${where}${label(k)}: no existe la imagen «${x}».`);
         const alt = v[`${k}Alt`] ?? (k === "image" ? v.alt : undefined);
         if (typeof alt === "string" && !alt.trim()) errors.push(`${where}${label(`${k}Alt`) ?? "Descripción"}: describí la imagen (accesibilidad).`);
       }
@@ -151,16 +151,14 @@ export async function validateCommon(value: unknown, h: FieldHints) {
   return { value: normalize(value), errors };
 }
 
-/** ¿La ruta de imagen apunta a un archivo existente de /public/media o de las subidas? */
-export function mediaExists(url: string) {
+/** ¿La ruta de imagen apunta a una foto editorial del proyecto o a una foto subida desde el panel? */
+export function mediaExists(url: string, uploads: Set<string>) {
   if (!/^\/media\/[a-z0-9/_.-]+$/i.test(url) || url.includes("..")) return false;
-  if (url.startsWith("/media/uploads/")) return existsSync(path.join(uploadsDir(), url.slice("/media/uploads/".length)));
-  return existsSync(path.join(process.cwd(), "public", url));
+  if (url.startsWith("/media/uploads/")) return uploads.has(url.slice("/media/uploads/".length));
+  if (url.startsWith("/media/editorial/")) return (EDITORIAL_MEDIA as readonly string[]).includes(url.slice("/media/editorial/".length));
+  return false;
 }
 
 export async function mediaLibrary() {
-  const { readdir } = await import("node:fs/promises");
-  const pub = await readdir(path.join(process.cwd(), "public/media/editorial")).catch(() => [] as string[]);
-  const up = await readdir(uploadsDir()).catch(() => [] as string[]);
-  return [...pub.filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).map((f) => `/media/editorial/${f}`), ...up.filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).map((f) => `/media/uploads/${f}`)];
+  return [...EDITORIAL_MEDIA.map((f) => `/media/editorial/${f}`), ...(await uploadNames()).map((f) => `/media/uploads/${f}`)];
 }

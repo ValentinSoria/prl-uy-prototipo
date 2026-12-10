@@ -45,14 +45,20 @@ export async function tx<T>(fn: (q: Queryable) => Promise<T>): Promise<T> {
 }
 
 async function init(): Promise<Database> {
-  const url = process.env.DATABASE_URL;
+  // DATABASE_URL (Neon, Supabase, Postgres propio) o POSTGRES_URL (nombre que usan
+  // algunas integraciones de Vercel). Sin ninguna: PGlite local.
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   let database: Database;
   if (url) {
     const { Pool } = await import("pg");
     const ca = process.env.DATABASE_SSL_CA;
     const local = /localhost|127\.0\.0\.1/.test(url);
+    // La política TLS la define la opción `ssl` de abajo: se quitan los parámetros
+    // sslmode/ssl de la URL para que no la reemplacen con otra semántica.
+    const cs = new URL(url);
+    for (const k of ["sslmode", "ssl", "sslrootcert", "uselibpqcompat"]) cs.searchParams.delete(k);
     const pool = new Pool({
-      connectionString: url,
+      connectionString: cs.toString(),
       max: Number(process.env.DATABASE_POOL_MAX) || 5,
       ssl: local ? undefined : ca ? { ca, rejectUnauthorized: true } : { rejectUnauthorized: false },
     });
@@ -84,6 +90,10 @@ async function init(): Promise<Database> {
       },
     };
   } else {
+    if (process.env.VERCEL) {
+      // En Vercel el disco es de solo lectura y no se comparte entre instancias.
+      throw new Error("Falta la base de datos: en Vercel, conectá una base Postgres (Storage → Neon) para que se definan DATABASE_URL o POSTGRES_URL.");
+    }
     const { PGlite } = await import("@electric-sql/pglite");
     // PGLITE_DIR=memory:// crea una base efímera en memoria (tests)
     const dir = process.env.PGLITE_DIR === "memory://"

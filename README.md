@@ -85,9 +85,9 @@ npm run start -- -H 0.0.0.0     # escucha en todas las interfaces, puerto 3000
 
 Toda la tienda, el checkout con la pasarela de prueba y el panel funcionan por `http://IP`. Para comprobarlo, la suite E2E puede correrse contra la IP de la red: `E2E_BASE_URL=http://TU-IP:3100 npm run test:e2e`.
 
-### Opción B: un enlace que funcione desde cualquier lugar
+### Opción B: un enlace que funcione desde cualquier lugar (sin computadora)
 
-Desplegá en Vercel + Supabase (ver **Despliegue**) y activá la protección de acceso del hosting. En Vercel se llama *Deployment Protection*; según el plan, puede pedir un inicio de sesión en Vercel o una contraseña, y la opción con contraseña puede ser paga: verificalo en tu plan. Así la demo sigue siendo privada aunque tenga una URL pública. Mantené `SITE_INDEXABLE=false`.
+Publicá la demo en Vercel con una base Postgres gratuita (Neon) y una **contraseña de acceso**: quien no la tenga solo ve la pantalla de ingreso. Los pasos están en **Despliegue → Vercel + Neon**.
 
 ## Variables de entorno
 
@@ -99,14 +99,14 @@ Están todas en `.env.example`, comentadas. Resumen:
 | `SITE_URL` | Recomendado | URL canónica, sitemap, enlaces en correos |
 | `SITE_INDEXABLE` | No | `false` (por defecto) → `noindex` + `robots.txt` que bloquea todo |
 | `DEMO_MODE` | No | `true` → barra "Prototipo", pasarela sandbox y datos demo |
-| `DATABASE_URL` | No | Postgres real (por ejemplo, Supabase). Vacío → PGlite local |
+| `DATABASE_URL` (o `POSTGRES_URL`) | En hosting | Postgres real (Neon, Supabase o propio). Vacío → PGlite local. En Vercel es obligatoria |
+| `DEMO_ACCESS_PASSWORD` | Recomendado al publicar | Contraseña para entrar a toda la demo. Sin ella, el sitio no pide contraseña |
 | `DATABASE_SSL_CA`, `DATABASE_POOL_MAX` | No | Certificado CA y tamaño del pool para Postgres gestionado |
 | `PGLITE_DIR` | No | Carpeta de PGlite. `memory://` → base en memoria (la usan las pruebas) |
 | `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` | No | Credenciales de los usuarios demo creados por el seed |
 | `PAYMENTS_SANDBOX_WEBHOOK_SECRET` | Recomendado | Firma HMAC de los webhooks de la pasarela sandbox |
 | `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` | No (nivel C) | Adaptador de Mercado Pago, pendiente de credenciales |
 | `CRON_SECRET` | En producción | Protege `/api/cron/expire` (vencimiento de reservas) |
-| `UPLOADS_DIR` | No | Carpeta de fotos subidas desde el panel (por defecto `.data/uploads`) |
 | `EMAIL_PROVIDER`, `EMAIL_FROM` | No | Hoy solo `outbox`: los correos quedan en **Admin → Correos** |
 | `NEXT_PUBLIC_GTM_ID`, `NEXT_PUBLIC_GA4_ID`, `NEXT_PUBLIC_META_PIXEL_ID` | No | Analítica; solo se carga con consentimiento |
 
@@ -127,13 +127,23 @@ Las pruebas E2E levantan su propio servidor de producción en el puerto 3100, co
 
 ## Despliegue
 
-### Opción recomendada para el piloto: Vercel + Supabase
+### Vercel + Neon (recomendado para la demo privada)
 
-1. Crear un proyecto en Supabase y copiar la *connection string* (modo *session* o *transaction pooler*) en `DATABASE_URL`. Las migraciones se aplican solas en el primer request. `0002_rls.sql` activa RLS en todas las tablas sin políticas públicas: la clave `anon` de Supabase no puede leer ni escribir nada.
-2. Importar el repositorio en Vercel y configurar las variables de entorno: `SESSION_SECRET`, `SITE_URL`, `DATABASE_URL`, `CRON_SECRET`, `PAYMENTS_SANDBOX_WEBHOOK_SECRET`, `ADMIN_SEED_PASSWORD`. Mantener `SITE_INDEXABLE=false` hasta la aprobación.
-3. Configurar un cron (por ejemplo, Vercel Cron cada 10 minutos) que llame a `GET /api/cron/expire` con `Authorization: Bearer $CRON_SECRET`. Igual el sistema vence reservas de forma perezosa en cada operación de checkout.
-4. **Fotos subidas desde el panel:** en un entorno *serverless* el disco no es persistente. Antes de usar la carga de fotos en Vercel hay que pasar `src/lib/server/uploads.ts` a Supabase Storage (ver `docs/06-integraciones.md`). Las imágenes del repositorio (`public/`) funcionan sin cambios.
-5. Proteger el acceso: durante la etapa privada se recomienda además la protección de acceso del propio hosting (en Vercel, *Deployment Protection*; las opciones disponibles dependen del plan).
+1. **Proyecto en Vercel:** importá el repositorio o desplegalo con la CLI (`npx vercel deploy`). Para un nombre de dominio neutro, usá un proyecto como `prl-uy-prototipo`: evitá nombres que parezcan el sitio oficial.
+2. **Base de datos:** en el proyecto, abrí **Storage → Create Database → Neon** (plan gratuito) y conectala al proyecto. Vercel define `DATABASE_URL` (o `POSTGRES_URL`) automáticamente. Las migraciones se aplican solas y el catálogo de demostración se carga en el primer build. Conviene elegir la región de la base igual a la de las funciones (por defecto, Washington, `iad1` / `us-east-1`).
+3. **Variables de entorno** (Settings → Environment Variables, entorno *Production*):
+   - `SESSION_SECRET`: 32 caracteres o más, al azar.
+   - `ADMIN_SEED_PASSWORD`: contraseña de los usuarios demo. Definila **antes** del primer build.
+   - `DEMO_ACCESS_PASSWORD`: contraseña para entrar a la demo.
+   - `DEMO_MODE=true` y `SITE_URL=https://TU-PROYECTO.vercel.app`.
+   - Mantené `SITE_INDEXABLE=false`.
+4. **Volvé a desplegar** (Deployments → Redeploy) para que el build tome la base y las variables.
+5. Abrí `https://TU-PROYECTO.vercel.app` desde el celular, ingresá la contraseña de acceso y listo. El panel está en `/admin`.
+
+Notas:
+- Las fotos subidas desde el panel se guardan en la base, así que funcionan en Vercel sin configuración extra.
+- El vencimiento de reservas ocurre de forma perezosa en cada operación de checkout. Opcionalmente, un cron puede llamar a `GET /api/cron/expire` con `Authorization: Bearer $CRON_SECRET`.
+- Con Supabase en lugar de Neon el proceso es el mismo: `0002_rls.sql` activa RLS en todas las tablas sin políticas públicas, así que la clave `anon` no puede leer ni escribir nada.
 
 ### Opción servidor Node propio
 

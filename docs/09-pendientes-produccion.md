@@ -33,7 +33,7 @@ El prototipo **no está preparado para cobrar dinero real**. Esta lista separa l
 | 3.1 | Integrar y certificar la pasarela elegida (aprobación, rechazo, pendiente, reembolso real con `refund()`, conciliación). | 1 | 1–2 semanas, según el proveedor |
 | 3.2 | Integrar CFE con cola de reintentos y reimpresión desde el panel. | 1 | 1–2 semanas |
 | 3.3 | Envío real de correos con plantillas HTML con la marca (hoy son texto) y la bandeja de salida como registro. | 1 | 3–5 días |
-| 3.4 | Pasar las fotos subidas a **Supabase Storage** u objeto equivalente (necesario en *serverless*). | 1 | 2–3 días |
+| 3.4 | Pasar las fotos subidas de la base a almacenamiento de objetos con CDN (Supabase Storage o S3) cuando el catálogo real lo justifique. | 3 | 2–3 días |
 | 3.5 | **Seguridad:** Content-Security-Policy, 2FA para el panel, invalidación de sesiones al cambiar la contraseña y *rate limiting* compartido (Redis o Postgres). | 1 | 1 semana |
 | 3.6 | Importación masiva de **productos nuevos** por CSV (hoy cubre stock y precios) o integración con el maestro de productos del operador. | 2 | 3–5 días |
 | 3.7 | Sincronización con el POS de la tienda, si existe. | 2 | Depende del sistema |

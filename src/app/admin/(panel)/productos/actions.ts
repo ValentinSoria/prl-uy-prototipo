@@ -1,8 +1,6 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import fs from "node:fs/promises";
-import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { q, q1, tx } from "@/lib/server/db/client";
@@ -12,7 +10,7 @@ import { buildSearchText, imagesFor, makeSku } from "@/lib/server/db/seed";
 import { GARMENTS, PATTERNS } from "@/lib/media/flats";
 import { SIZE_CHARTS } from "@/data/size-charts";
 import { slugify } from "@/lib/utils";
-import { uploadsDir } from "@/lib/server/uploads";
+import { deleteUpload, saveUpload } from "@/lib/server/uploads";
 
 const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 20);
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i, "Color hexadecimal inválido (ej.: #1c2b47).");
@@ -243,8 +241,7 @@ export async function uploadPhotoAction(fd: FormData) {
   if (!color) done(back, { error: "Color inexistente." });
   if (bool(fd, "licensed") === false) done(back, { error: "Confirmá que la imagen es propia o tiene licencia de uso." });
   const name = `${randomUUID()}.${ext}`;
-  await fs.mkdir(uploadsDir(), { recursive: true });
-  await fs.writeFile(path.join(uploadsDir(), name), buf);
+  await saveUpload(name, ext, buf);
   const img = { url: `/media/uploads/${name}`, kind: "lifestyle", alt };
   const position = str(fd, "position") === "first" ? "first" : "last";
   await q(`update product_colors set images = ${position === "first" ? "jsonb_build_array($2::jsonb) || images" : "images || jsonb_build_array($2::jsonb)"} where id = $1`, [colorId, JSON.stringify(img)]);
@@ -267,7 +264,7 @@ export async function photoOrderAction(fd: FormData) {
   if (str(fd, "op") === "remove") {
     if (!url.startsWith("/media/uploads/")) done(back, { error: "Las ilustraciones generadas no se eliminan; se reemplazan al cambiar el color." });
     next = color.images.filter((i) => i.url !== url);
-    await fs.unlink(path.join(uploadsDir(), path.basename(url))).catch(() => undefined);
+    await deleteUpload(url.slice("/media/uploads/".length));
   } else {
     next = [target, ...color.images.filter((i) => i.url !== url)];
   }

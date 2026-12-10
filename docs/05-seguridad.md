@@ -39,6 +39,12 @@
 
 Se envían `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy` restrictiva y `Strict-Transport-Security`. Mientras el sitio sea privado, también `X-Robots-Tag: noindex, nofollow, noarchive`. El panel responde con `Cache-Control: no-store`. No se envía `X-Powered-By`.
 
+### Acceso privado a la demo publicada
+
+Con `DEMO_ACCESS_PASSWORD` definida, todo el sitio (tienda, checkout y panel) queda detrás de una pantalla de acceso (`/acceso`). El proxy verifica una cookie `httpOnly` con el HMAC‑SHA256 de la contraseña vigente, firmado con `SESSION_SECRET`: al cambiar la contraseña, se invalidan todos los accesos. Sin la cookie, las páginas redirigen al ingreso y las API responden 401. El ingreso admite 8 intentos cada 15 minutos por IP y solo redirige a rutas internas, así que no hay redirecciones abiertas. Quedan fuera del filtro solo las imágenes (`/media`, que necesita el optimizador de imágenes), `/api/health`, los webhooks y el cron.
+
+Es una barrera para la etapa de demostración, no un sistema de cuentas: todas las personas usan la misma contraseña. Para compartir la demo con terceros, conviene cambiarla después de cada presentación.
+
 ## 2. Pendientes de seguridad antes de producción
 
 | Tema | Por qué | Propuesta |

@@ -79,10 +79,12 @@ Plantillas implementadas: confirmación de pedido, pago pendiente (con código d
 - Hoy todos los correos se guardan en `email_outbox` y se ven en **Admin → Correos**, que es la forma demostrable de revisarlos.
 - Para enviarlos de verdad, hay que implementar el envío en `src/lib/server/services/notifications.ts` con un proveedor (Resend, Postmark o Amazon SES) y configurar SPF, DKIM y DMARC en el dominio. La bandeja de salida puede seguir como registro y cola de reintentos.
 
-## 6. Almacenamiento de fotos — nivel A (disco local) / C (nube)
+## 6. Almacenamiento de fotos — nivel A
 
-- Las fotos subidas desde **Admin → Productos** se validan (tipo real, 5 MB como máximo) y se guardan en `UPLOADS_DIR` (por defecto `.data/uploads`). Se sirven en `/media/uploads/…`.
-- En un despliegue *serverless* (Vercel) el disco no persiste. Antes de usar la carga de fotos allí, hay que reemplazar la lectura y escritura por **Supabase Storage** (*bucket* privado con lectura pública de imágenes) o S3. El cambio se concentra en `src/lib/server/uploads.ts`, en la acción de subida y en la ruta que sirve los archivos.
+- Las fotos subidas desde **Admin → Productos** se validan por contenido (JPEG, PNG o WebP), con un máximo de 5 MB. Se guardan en la base, en la tabla `media_uploads` (migración `0004`), y se sirven en `/media/uploads/…` con caché de larga duración.
+- Guardarlas en la base hace que funcionen igual en un servidor propio y en hosting *serverless* (Vercel), donde el disco no persiste ni se comparte entre instancias.
+- Para un catálogo real con muchas fotos conviene pasar a almacenamiento de objetos con CDN (Supabase Storage o S3). El cambio se concentra en `src/lib/server/uploads.ts`.
+- Las fotografías editoriales del proyecto están en `public/media/editorial` y se listan en `src/data/editorial-media.ts`. Una prueba unitaria verifica que la lista coincida con la carpeta.
 
 ## 7. Analítica y publicidad — nivel C (código listo, sin identificadores)
 

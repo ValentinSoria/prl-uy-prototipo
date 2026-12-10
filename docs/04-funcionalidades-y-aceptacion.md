@@ -83,4 +83,5 @@ Ninguna funcionalidad de nivel B o C aparenta ser real en la interfaz: la barra 
 | Correo transaccional real | C | Hoy va a la bandeja de salida. |
 | Facturación electrónica (CFE) | C | |
 | Integración con operador logístico (etiquetas, tracking) | C | Hoy el número de seguimiento se carga a mano en el pedido. |
-| Almacenamiento de fotos en la nube (Supabase Storage o S3) | C | Necesario para desplegar en *serverless*. |
+| Fotos subidas guardadas en la base (funcionan en servidor propio y en Vercel) | A | Para catálogos grandes, almacenamiento de objetos con CDN (pendiente, prioridad baja). |
+| Contraseña de acceso a toda la demo (`DEMO_ACCESS_PASSWORD`) | A | Para publicar el prototipo en una URL sin que quede abierto. |

@@ -10,7 +10,7 @@ Todos los resultados son **mediciones de laboratorio** en el entorno de desarrol
 |---|---|---|
 | Tipos (TypeScript estricto) | `tsc --noEmit` | Sin errores |
 | Build de producción | `next build` | Exitoso, sin advertencias |
-| Unitarias e integración | Vitest | **38 de 38** aprobadas (6 archivos) |
+| Unitarias e integración | Vitest | **45 de 45** aprobadas (8 archivos) |
 | Punta a punta | Playwright (escritorio 1440 px y Pixel 7) | **13 de 13** aprobadas |
 | Punta a punta por IP de red (como un celular en el mismo Wi‑Fi) | Playwright con `E2E_BASE_URL=http://IP:3100` | **13 de 13** aprobadas, después de la corrección de la sección 3 |
 | Recorrido de la tienda | Script Playwright | **80 de 80** páginas con estado 200, sin errores de consola y sin enlaces vacíos ni anclas rotas |
@@ -31,6 +31,8 @@ Las pruebas de integración corren contra una base Postgres real **en memoria** 
 | `rules.test.ts` (11) | Zonas de envío (prioridad de localidad, departamento y comodín; tildes); envío gratis solo en el método estándar; descuentos (porcentaje, monto, envío; vencidos, futuros, agotados, mínimo); cuotas por medio; máquinas de estado de pedido y pago |
 | `csv.test.ts` (4) | Neutralización de fórmulas (inyección CSV); BOM y CRLF para Excel; lectura con coma o punto y coma, comillas y saltos de línea; ida y vuelta |
 | `utils.test.ts` (2) | Identificadores únicos (UUID v4) también en contextos no seguros (`http://IP`), sin `crypto.randomUUID` |
+| `access.test.ts` (4) | Contraseña de acceso: token estable que cambia con la contraseña o el secreto; comparación en tiempo constante; solo redirige a rutas internas. La lista de fotos editoriales coincide con la carpeta |
+| `media.integration.test.ts` (3) | Fotos subidas en la base: se guardan y devuelven los mismos bytes, aparecen en la biblioteca, la validación de contenidos las reconoce, se rechazan nombres inválidos y se borran |
 | `structured.test.ts` (5) | Formularios de configuración: conservación de tipos, números inválidos, campos de solo lectura, bloqueo del modo producción, alta y baja de elementos |
 | `orders.integration.test.ts` (9) | Seed de 30 a 40 productos marcados demo; **sin sobreventa con compras simultáneas**; idempotencia del checkout; rechazo de total adulterado; cuotas por encima del máximo; webhook repetido aplicado una sola vez y descuento de stock; firma HMAC; vencimiento de reservas; stock por debajo de lo reservado |
 
@@ -55,6 +57,18 @@ Las pruebas de integración corren contra una base Postgres real **en memoria** 
 Comando: `npm run build && npm run test:e2e`. Tiempo total de la última corrida: alrededor de 1 minuto.
 
 **Acceso desde otra IP (celular en la red local).** Al probar la tienda por `http://IP-de-la-red` apareció un error que las pruebas por `localhost` no detectaban. `crypto.randomUUID` solo existe en contextos seguros (HTTPS o `localhost`), y el checkout lo usaba para la clave de idempotencia: por IP, el checkout no se cargaba. Se reemplazó por una función con alternativa basada en `crypto.getRandomValues` (`uuid()` en `src/lib/utils.ts`, con prueba unitaria) y la suite completa pasó por IP. El modo desarrollo (`next dev`) bloquea sus recursos internos desde otras IP (responde 403), así que para el celular hay que usar `build` + `start` (ver README).
+
+### Demo publicada con contraseña de acceso
+
+Se verificó con un iPhone 13 emulado, entrando por la IP de la red, con `DEMO_ACCESS_PASSWORD` activa. Las 12 verificaciones pasaron:
+
+- sin contraseña, redirige a `/acceso` conservando el destino;
+- las API responden 401 y `/api/health` sigue accesible;
+- una contraseña incorrecta se rechaza; con la correcta, vuelve a la página pedida;
+- las fotos y el optimizador de imágenes funcionan;
+- el checkout está operativo;
+- se sube una foto desde el panel y se sirve desde la base;
+- no hay errores de consola.
 
 ## 4. Rendimiento (laboratorio)
 
