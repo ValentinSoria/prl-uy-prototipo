@@ -10,8 +10,9 @@ Todos los resultados son **mediciones de laboratorio** en el entorno de desarrol
 |---|---|---|
 | Tipos (TypeScript estricto) | `tsc --noEmit` | Sin errores |
 | Build de producción | `next build` | Exitoso, sin advertencias |
-| Unitarias e integración | Vitest | **36 de 36** aprobadas (5 archivos) |
+| Unitarias e integración | Vitest | **38 de 38** aprobadas (6 archivos) |
 | Punta a punta | Playwright (escritorio 1440 px y Pixel 7) | **13 de 13** aprobadas |
+| Punta a punta por IP de red (como un celular en el mismo Wi‑Fi) | Playwright con `E2E_BASE_URL=http://IP:3100` | **13 de 13** aprobadas, después de la corrección de la sección 3 |
 | Recorrido de la tienda | Script Playwright | **80 de 80** páginas con estado 200, sin errores de consola y sin enlaces vacíos ni anclas rotas |
 | Recorrido del panel (rol Administración) | Script Playwright | **63 de 63** vistas limpias: estado 200, sin errores de consola, sin enlaces vacíos ni redirecciones inesperadas |
 | Flujos del panel | Scripts Playwright | 36 verificaciones de configuración, contenido, permisos, usuarios e importación, más el flujo completo de retiro y de productos: todas aprobadas |
@@ -29,6 +30,7 @@ Las pruebas de integración corren contra una base Postgres real **en memoria** 
 | `validation.test.ts` (7) | Cédula uruguaya con dígito verificador (con o sin puntos y guion); RUT módulo 11, prefijo y posiciones 9 y 10; teléfonos móviles y fijos, con o sin +598; correo y código postal |
 | `rules.test.ts` (11) | Zonas de envío (prioridad de localidad, departamento y comodín; tildes); envío gratis solo en el método estándar; descuentos (porcentaje, monto, envío; vencidos, futuros, agotados, mínimo); cuotas por medio; máquinas de estado de pedido y pago |
 | `csv.test.ts` (4) | Neutralización de fórmulas (inyección CSV); BOM y CRLF para Excel; lectura con coma o punto y coma, comillas y saltos de línea; ida y vuelta |
+| `utils.test.ts` (2) | Identificadores únicos (UUID v4) también en contextos no seguros (`http://IP`), sin `crypto.randomUUID` |
 | `structured.test.ts` (5) | Formularios de configuración: conservación de tipos, números inválidos, campos de solo lectura, bloqueo del modo producción, alta y baja de elementos |
 | `orders.integration.test.ts` (9) | Seed de 30 a 40 productos marcados demo; **sin sobreventa con compras simultáneas**; idempotencia del checkout; rechazo de total adulterado; cuotas por encima del máximo; webhook repetido aplicado una sola vez y descuento de stock; firma HMAC; vencimiento de reservas; stock por debajo de lo reservado |
 
@@ -51,6 +53,8 @@ Las pruebas de integración corren contra una base Postgres real **en memoria** 
 | Móvil (Pixel 7) | Menú móvil y barra de compra fija en la ficha |
 
 Comando: `npm run build && npm run test:e2e`. Tiempo total de la última corrida: alrededor de 1 minuto.
+
+**Acceso desde otra IP (celular en la red local).** Al probar la tienda por `http://IP-de-la-red` apareció un error que las pruebas por `localhost` no detectaban. `crypto.randomUUID` solo existe en contextos seguros (HTTPS o `localhost`), y el checkout lo usaba para la clave de idempotencia: por IP, el checkout no se cargaba. Se reemplazó por una función con alternativa basada en `crypto.getRandomValues` (`uuid()` en `src/lib/utils.ts`, con prueba unitaria) y la suite completa pasó por IP. El modo desarrollo (`next dev`) bloquea sus recursos internos desde otras IP (responde 403), así que para el celular hay que usar `build` + `start` (ver README).
 
 ## 4. Rendimiento (laboratorio)
 

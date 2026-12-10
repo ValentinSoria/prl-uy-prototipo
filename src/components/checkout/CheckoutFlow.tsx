@@ -8,7 +8,7 @@ import { track } from "@/lib/client/analytics";
 import { formatDeliveryWindow, installmentOptions } from "@/lib/commerce/rules";
 import { isValidCI, isValidEmail, isValidPostalCode, isValidRUT, isValidUYPhone } from "@/lib/commerce/validation";
 import type { PaymentMethodConfig } from "@/data/defaults";
-import { DEPARTMENTS_UY, cx, formatPrice } from "@/lib/utils";
+import { DEPARTMENTS_UY, cx, formatPrice, uuid } from "@/lib/utils";
 import { IconAlert, IconCheck, IconLock, IconStore, IconTruck } from "../ui/icons";
 
 export interface CheckoutProps {
@@ -107,9 +107,9 @@ export function CheckoutFlow(props: CheckoutProps) {
       base.acceptTerms = false;
       setF(base);
       if (saved) { setStep(Math.min(saved.step, 3)); setMaxStep(Math.min(saved.maxStep, 3)); }
-      idemKey.current = saved?.key ?? crypto.randomUUID();
+      idemKey.current = saved?.key ?? uuid();
     } catch {
-      idemKey.current = crypto.randomUUID();
+      idemKey.current = uuid();
     }
     setRestored(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

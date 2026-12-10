@@ -11,7 +11,8 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"], ["json", { outputFile: "test-results/e2e-results.json" }]],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    // E2E_BASE_URL permite probar por la IP de la red (contexto no seguro, como un celular en el mismo Wi-Fi).
+    baseURL: process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`,
     trace: "off",
     screenshot: "only-on-failure",
     locale: "es-UY",

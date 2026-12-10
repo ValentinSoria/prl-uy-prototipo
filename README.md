@@ -58,6 +58,37 @@ Todos usan la contraseña de `ADMIN_SEED_PASSWORD`. Si no la definís, el seed g
 npm run db:reset   # borra .data/pgdata; al volver a iniciar se recrea y se siembra
 ```
 
+> El seed también puede ejecutarse durante `npm run build`. Creá `.env.local` con `ADMIN_SEED_PASSWORD` **antes** del primer build. Si no, los usuarios demo quedan con una contraseña aleatoria, que se imprime en la salida del build. Para corregirlo: `npm run db:reset` y volver a construir.
+
+## Ver la demo desde el celular
+
+Hay que usar el **modo producción** (`build` + `start`). El modo desarrollo bloquea sus recursos internos cuando se entra desde otra dirección que no sea `localhost`. Se verificó: responde 403 y la página no queda interactiva.
+
+### Opción A: celular y computadora en la misma red Wi‑Fi
+
+```bash
+npm install
+cp .env.example .env.local      # completar SESSION_SECRET y ADMIN_SEED_PASSWORD
+npm run build
+npm run start -- -H 0.0.0.0     # escucha en todas las interfaces, puerto 3000
+```
+
+1. Averiguá la IP local de la computadora:
+   - Windows: `ipconfig` → "Dirección IPv4"
+   - macOS: `ipconfig getifaddr en0`
+   - Linux: `hostname -I`
+2. En el celular, conectado al **mismo Wi‑Fi**, abrí `http://ESA-IP:3000` (por ejemplo, `http://192.168.1.20:3000`).
+3. Si no carga, revisá:
+   - el firewall: en Windows, aceptá "Permitir acceso" para Node.js en redes privadas;
+   - que la red no aísle a los dispositivos entre sí (pasa en muchas redes de invitados, oficinas y shoppings);
+   - que no haya una VPN activa en ninguno de los dos equipos.
+
+Toda la tienda, el checkout con la pasarela de prueba y el panel funcionan por `http://IP`. Para comprobarlo, la suite E2E puede correrse contra la IP de la red: `E2E_BASE_URL=http://TU-IP:3100 npm run test:e2e`.
+
+### Opción B: un enlace que funcione desde cualquier lugar
+
+Desplegá en Vercel + Supabase (ver **Despliegue**) y activá la protección de acceso del hosting. En Vercel se llama *Deployment Protection*; según el plan, puede pedir un inicio de sesión en Vercel o una contraseña, y la opción con contraseña puede ser paga: verificalo en tu plan. Así la demo sigue siendo privada aunque tenga una URL pública. Mantené `SITE_INDEXABLE=false`.
+
 ## Variables de entorno
 
 Están todas en `.env.example`, comentadas. Resumen:
@@ -102,7 +133,7 @@ Las pruebas E2E levantan su propio servidor de producción en el puerto 3100, co
 2. Importar el repositorio en Vercel y configurar las variables de entorno: `SESSION_SECRET`, `SITE_URL`, `DATABASE_URL`, `CRON_SECRET`, `PAYMENTS_SANDBOX_WEBHOOK_SECRET`, `ADMIN_SEED_PASSWORD`. Mantener `SITE_INDEXABLE=false` hasta la aprobación.
 3. Configurar un cron (por ejemplo, Vercel Cron cada 10 minutos) que llame a `GET /api/cron/expire` con `Authorization: Bearer $CRON_SECRET`. Igual el sistema vence reservas de forma perezosa en cada operación de checkout.
 4. **Fotos subidas desde el panel:** en un entorno *serverless* el disco no es persistente. Antes de usar la carga de fotos en Vercel hay que pasar `src/lib/server/uploads.ts` a Supabase Storage (ver `docs/06-integraciones.md`). Las imágenes del repositorio (`public/`) funcionan sin cambios.
-5. Proteger el acceso: durante la etapa privada se recomienda además la protección por contraseña del propio hosting (por ejemplo, *Vercel Deployment Protection*).
+5. Proteger el acceso: durante la etapa privada se recomienda además la protección de acceso del propio hosting (en Vercel, *Deployment Protection*; las opciones disponibles dependen del plan).
 
 ### Opción servidor Node propio
 
