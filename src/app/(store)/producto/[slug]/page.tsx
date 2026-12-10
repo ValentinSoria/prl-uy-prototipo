@@ -8,6 +8,7 @@ import { ProductDetail, RecentlyViewed } from "@/components/product/ProductDetai
 import { SizeGuideTable } from "@/components/product/SizeGuide";
 import { ProductRail } from "@/components/catalog/ProductRail";
 import { formatPrice } from "@/lib/utils";
+import { siteUrl } from "@/lib/site";
 
 const DEPT = { hombre: "Hombre", mujer: "Mujer", accesorios: "Accesorios" } as const;
 
@@ -32,7 +33,7 @@ export default async function ProductPage(props: PageProps<"/producto/[slug]">) 
   const initialColor = typeof sp.color === "string" ? sp.color : undefined;
   const costs = settings.shipping.zones.flatMap((z) => Object.values(z.methods).filter((m) => m.enabled).map((m) => m.cost));
   const interestFree = Math.max(1, ...settings.payments.methods.filter((m) => m.enabled && m.kind === "card").map((m) => m.installments?.interestFree ?? 1));
-  const site = process.env.SITE_URL ?? "http://localhost:3000";
+  const site = siteUrl();
 
   const ld = {
     "@context": "https://schema.org", "@type": "ProductGroup", name: product.name, description: product.description, productGroupID: product.id,

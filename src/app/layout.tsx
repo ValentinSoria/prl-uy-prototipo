@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { siteUrl } from "@/lib/site";
 
 const caslonDisplay = localFont({ src: "../fonts/caslon-display-400.woff2", variable: "--font-caslon-display", weight: "400", display: "swap", preload: true });
 const caslonText = localFont({
@@ -13,10 +14,10 @@ const caslonText = localFont({
 const hanken = localFont({ src: "../fonts/hanken-grotesk-var.woff2", variable: "--font-hanken", weight: "300 700", display: "swap", preload: true });
 
 const indexable = process.env.SITE_INDEXABLE === "true";
-const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+const baseUrl = siteUrl();
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(baseUrl),
   title: { default: "Polo Ralph Lauren Uruguay · Prototipo de tienda online", template: "%s · Polo Ralph Lauren Uruguay (prototipo)" },
   description: "Prototipo comercial privado de la tienda online de Polo Ralph Lauren en Uruguay, con retiro en Boulevard Punta Carretas.",
   applicationName: "Polo Ralph Lauren Uruguay — prototipo",

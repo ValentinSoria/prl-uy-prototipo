@@ -1,6 +1,7 @@
 import "server-only";
 import type { Queryable } from "../db/client";
 import { q, tx } from "../db/client";
+import { siteUrl } from "@/lib/site";
 
 export class OutOfStockError extends Error {
   constructor(public variantId: string) {
@@ -107,7 +108,7 @@ export async function notifyRestock(variantIds: string[]) {
     `select r.id, r.email, p.name, c.name as color, v.size, p.slug from restock_requests r
      join variants v on v.id = r.variant_id join products p on p.id = v.product_id join product_colors c on c.id = v.color_id
      where r.notified_at is null and r.variant_id = any($1) and p.status = 'active'`, [ready]);
-  const site = process.env.SITE_URL ?? "http://localhost:3000";
+  const site = siteUrl();
   for (const r of rows) {
     await sendEmail(r.email, `Volvió: ${r.name}`, "restock_available", [
       "Hola:", "", `El producto que esperabas volvió a estar disponible: ${r.name}, ${r.color}, talle ${r.size}.`,

@@ -10,7 +10,7 @@ Todos los resultados son **mediciones de laboratorio** en el entorno de desarrol
 |---|---|---|
 | Tipos (TypeScript estricto) | `tsc --noEmit` | Sin errores |
 | Build de producción | `next build` | Exitoso, sin advertencias |
-| Unitarias e integración | Vitest | **45 de 45** aprobadas (8 archivos) |
+| Unitarias e integración | Vitest | **48 de 48** aprobadas (9 archivos) |
 | Punta a punta | Playwright (escritorio 1440 px y Pixel 7) | **13 de 13** aprobadas |
 | Punta a punta por IP de red (como un celular en el mismo Wi‑Fi) | Playwright con `E2E_BASE_URL=http://IP:3100` | **13 de 13** aprobadas, después de la corrección de la sección 3 |
 | Recorrido de la tienda | Script Playwright | **80 de 80** páginas con estado 200, sin errores de consola y sin enlaces vacíos ni anclas rotas |
@@ -31,6 +31,7 @@ Las pruebas de integración corren contra una base Postgres real **en memoria** 
 | `rules.test.ts` (11) | Zonas de envío (prioridad de localidad, departamento y comodín; tildes); envío gratis solo en el método estándar; descuentos (porcentaje, monto, envío; vencidos, futuros, agotados, mínimo); cuotas por medio; máquinas de estado de pedido y pago |
 | `csv.test.ts` (4) | Neutralización de fórmulas (inyección CSV); BOM y CRLF para Excel; lectura con coma o punto y coma, comillas y saltos de línea; ida y vuelta |
 | `utils.test.ts` (2) | Identificadores únicos (UUID v4) también en contextos no seguros (`http://IP`), sin `crypto.randomUUID` |
+| `site.test.ts` (3) | Dirección del sitio: `SITE_URL` tiene prioridad; si falta, se usa el dominio de producción de Vercel; sin configuración, `localhost` |
 | `access.test.ts` (4) | Contraseña de acceso: token estable que cambia con la contraseña o el secreto; comparación en tiempo constante; solo redirige a rutas internas. La lista de fotos editoriales coincide con la carpeta |
 | `media.integration.test.ts` (3) | Fotos subidas en la base: se guardan y devuelven los mismos bytes, aparecen en la biblioteca, la validación de contenidos las reconoce, se rechazan nombres inválidos y se borran |
 | `structured.test.ts` (5) | Formularios de configuración: conservación de tipos, números inválidos, campos de solo lectura, bloqueo del modo producción, alta y baja de elementos |

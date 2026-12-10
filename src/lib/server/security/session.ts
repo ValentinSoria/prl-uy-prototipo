@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { hmac, safeEqual, sessionSecret } from "./crypto";
+import { isHttps } from "@/lib/site";
 
 /**
  * Sesiones sin estado: cookie httpOnly con payload firmado (HMAC-SHA256).
@@ -30,7 +31,7 @@ export function verifySession(token: string | undefined, kind: Payload["kind"]):
   }
 }
 
-const secure = process.env.NODE_ENV === "production" && (process.env.SITE_URL ?? "").startsWith("https");
+const secure = process.env.NODE_ENV === "production" && isHttps();
 
 export async function setSessionCookie(name: string, sub: string, kind: Payload["kind"], maxAgeSec: number) {
   const jar = await cookies();

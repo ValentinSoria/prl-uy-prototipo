@@ -5,8 +5,9 @@ import { hashPassword, randomToken, sha256, verifyPassword } from "../security/c
 import { ADMIN_COOKIE, CUSTOMER_COOKIE, clearCookie, readSession, setSessionCookie } from "../security/session";
 import { sendEmail } from "./notifications";
 import { isValidEmail, isValidUYPhone } from "@/lib/commerce/validation";
+import { siteUrl } from "@/lib/site";
 
-const site = () => process.env.SITE_URL ?? "http://localhost:3000";
+const site = () => siteUrl();
 const CUSTOMER_TTL = 60 * 60 * 24 * 30; // 30 días
 const ADMIN_TTL = 60 * 60 * 10; // 10 horas (jornada)
 

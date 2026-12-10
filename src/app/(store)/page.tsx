@@ -9,6 +9,7 @@ import { IconArrowRight, IconReturn, IconStore, IconTruck, IconLock } from "@/co
 import { formatPrice } from "@/lib/utils";
 import { q } from "@/lib/server/db/client";
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -215,7 +216,7 @@ export default async function HomePage() {
 
 /** Datos estructurados de la tienda física (schema.org/ClothingStore). Solo datos cargados en el panel. */
 function StoreJsonLd({ store }: { store: Awaited<ReturnType<typeof listLocations>>[number] }) {
-  const site = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const site = siteUrl();
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "ClothingStore",

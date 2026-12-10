@@ -96,9 +96,9 @@ Están todas en `.env.example`, comentadas. Resumen:
 | Variable | Obligatoria | Uso |
 |---|---|---|
 | `SESSION_SECRET` | Sí en producción | Firma HMAC de las cookies de sesión (mínimo 32 caracteres). Sin ella, `npm run start` no sirve ninguna ruta |
-| `SITE_URL` | Recomendado | URL canónica, sitemap, enlaces en correos |
+| `SITE_URL` | Recomendado | URL canónica, sitemap, enlaces en correos. En Vercel, si falta, se usa el dominio de producción del proyecto |
 | `SITE_INDEXABLE` | No | `false` (por defecto) → `noindex` + `robots.txt` que bloquea todo |
-| `DEMO_MODE` | No | `true` → barra "Prototipo", pasarela sandbox y datos demo |
+| `DEMO_MODE` | No | Por defecto activo: barra "Prototipo", pasarela sandbox y datos demo. Solo `false` lo desactiva |
 | `DATABASE_URL` (o `POSTGRES_URL`) | En hosting | Postgres real (Neon, Supabase o propio). Vacío → PGlite local. En Vercel es obligatoria |
 | `DEMO_ACCESS_PASSWORD` | Recomendado al publicar | Contraseña para entrar a toda la demo. Sin ella, el sitio no pide contraseña |
 | `DATABASE_SSL_CA`, `DATABASE_POOL_MAX` | No | Certificado CA y tamaño del pool para Postgres gestionado |
@@ -135,8 +135,7 @@ Las pruebas E2E levantan su propio servidor de producción en el puerto 3100, co
    - `SESSION_SECRET`: 32 caracteres o más, al azar.
    - `ADMIN_SEED_PASSWORD`: contraseña de los usuarios demo. Definila **antes** del primer build.
    - `DEMO_ACCESS_PASSWORD`: contraseña para entrar a la demo.
-   - `DEMO_MODE=true` y `SITE_URL=https://TU-PROYECTO.vercel.app`.
-   - Mantené `SITE_INDEXABLE=false`.
+   - No hace falta definir `SITE_URL` ni `DEMO_MODE`: la dirección se toma del dominio de producción del proyecto y el modo demostración está activo por defecto. No definas `SITE_INDEXABLE`.
 4. **Volvé a desplegar** (Deployments → Redeploy) para que el build tome la base y las variables.
 5. Abrí `https://TU-PROYECTO.vercel.app` desde el celular, ingresá la contraseña de acceso y listo. El panel está en `/admin`.
 

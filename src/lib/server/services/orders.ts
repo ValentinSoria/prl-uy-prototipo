@@ -12,8 +12,9 @@ import { canTransitionOrder, canTransitionPayment, ORDER_STATUS_LABEL } from "@/
 import { isValidCI, isValidEmail, isValidPostalCode, isValidRUT, isValidUYPhone } from "@/lib/commerce/validation";
 import type { OrderStatus, PaymentStatus } from "@/lib/commerce/types";
 import { DEPARTMENTS_UY, formatDateTime } from "@/lib/utils";
+import { siteUrl } from "@/lib/site";
 
-const site = () => process.env.SITE_URL ?? "http://localhost:3000";
+const site = () => siteUrl();
 
 // ── Validación de entrada (servidor) ─────────────────────────
 const name = (label: string) => z.string().trim().min(1, `Ingresá ${label}.`).max(60, "Es demasiado largo.");

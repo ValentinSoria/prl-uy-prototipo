@@ -6,6 +6,7 @@ import { actorOf, adminFor, bool, done, str } from "@/lib/server/admin";
 import { approveManualPayment, transitionOrder } from "@/lib/server/services/orders";
 import { audit } from "@/lib/server/repositories/settings";
 import type { OrderStatus } from "@/lib/commerce/types";
+import { siteUrl } from "@/lib/site";
 
 const STATUSES: OrderStatus[] = ["paid", "preparing", "ready_for_pickup", "shipped", "delivered", "picked_up", "cancelled", "refunded"];
 
@@ -52,7 +53,7 @@ export async function resendAction(fd: FormData) {
   const o = await q1<{ number: string; email: string; first_name: string; access_token: string }>("select number, email, first_name, access_token from orders where id = $1", [id]);
   if (!o) done("/admin/pedidos", { error: "Pedido inexistente." });
   const { sendEmail } = await import("@/lib/server/services/notifications");
-  await sendEmail(o.email, `Tu pedido ${o.number}`, "order_confirmed", [`Hola, ${o.first_name}:`, "", `Podés ver el estado de tu pedido ${o.number} en este enlace:`, `${process.env.SITE_URL ?? "http://localhost:3000"}/pedidos/${o.access_token}`], { orderNumber: o.number, resent: true });
+  await sendEmail(o.email, `Tu pedido ${o.number}`, "order_confirmed", [`Hola, ${o.first_name}:`, "", `Podés ver el estado de tu pedido ${o.number} en este enlace:`, `${siteUrl()}/pedidos/${o.access_token}`], { orderNumber: o.number, resent: true });
   await audit(actorOf(admin), "order_resend_link", "order", id);
   done(`/admin/pedidos/${id}`, { ok: "Reenviamos el enlace de seguimiento al cliente." });
 }

@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 import { allProductSlugs, getCategories, getCollections } from "@/lib/server/repositories/catalog";
 import { listPages } from "@/lib/server/repositories/settings";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const site = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const site = siteUrl();
   const [products, categories, collections, pages] = await Promise.all([allProductSlugs(), getCategories(), getCollections(), listPages()]);
   const url = (path: string, lastModified?: string | Date, priority = 0.5): MetadataRoute.Sitemap[number] =>
     ({ url: `${site}${path}`, ...(lastModified ? { lastModified: new Date(lastModified) } : {}), priority });

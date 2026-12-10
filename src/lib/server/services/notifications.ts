@@ -2,6 +2,7 @@ import "server-only";
 import type { Queryable } from "../db/client";
 import { q } from "../db/client";
 import { formatPrice } from "@/lib/utils";
+import { siteUrl } from "@/lib/site";
 
 /**
  * Correos transaccionales.
@@ -14,7 +15,7 @@ export type Template =
   | "order_cancelled" | "refunded" | "return_requested" | "withdrawal_received" | "password_reset" | "restock_available"
   | "contact_received" | "newsletter_welcome" | "account_created" | "admin_user_created";
 
-const site = () => process.env.SITE_URL ?? "http://localhost:3000";
+const site = () => siteUrl();
 
 export async function sendEmail(to: string, subject: string, template: Template, lines: string[], meta: Record<string, unknown> = {}, t?: Queryable) {
   const body = [...lines, "", "—", "Polo Ralph Lauren · Boulevard Punta Carretas", "Este es un correo de un prototipo comercial. No responder."].join("\n");

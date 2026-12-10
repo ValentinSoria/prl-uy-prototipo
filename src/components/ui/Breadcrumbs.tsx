@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { IconChevronRight } from "./icons";
+import { siteUrl } from "@/lib/site";
 
 export interface Crumb { label: string; href?: string }
 
 /** Migas de pan con datos estructurados BreadcrumbList. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
-  const site = process.env.SITE_URL ?? "http://localhost:3000";
+  const site = siteUrl();
   const ld = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: items.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.label, ...(c.href ? { item: `${site}${c.href}` } : {}) })),
