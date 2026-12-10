@@ -31,7 +31,7 @@ Para cerrar la investigación del sitio internacional (navegación, fichas, chec
 
 Todo lo siguiente surge de resultados de búsqueda, sin lectura directa de los sitios. **No aplica automáticamente a Uruguay.**
 
-- El sitio de EE. UU. incluye a Uruguay en su lista de destinos de envío.
+- Envíos a Uruguay desde los sitios de la marca: **sin confirmar**. Las fuentes se contradicen. Un resultado de búsqueda incluía a Uruguay entre los destinos del sitio de EE. UU. Otros indican que ese sitio solo envía dentro de EE. UU. y que la tienda global cubre Europa, Medio Oriente y África.
 - En otras tiendas regionales (`ralphlauren.global/bh`, `/qa`), los aranceles los fija la aduana del destino y en algunos casos se pueden prepagar en el checkout. Las ventanas de devolución varían entre 14 y 30 días según el sitio.
 - En EE. UU., el envío gratuito está asociado a pedidos hechos con cuenta y las devoluciones son gratuitas dentro de los 30 días.
 - En España, la atención al cliente se publica con correo y teléfono, y el envío gratuito está asociado a la opción "Standard Delivery".

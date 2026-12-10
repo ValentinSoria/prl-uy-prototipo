@@ -8,7 +8,7 @@
 
 ## La oportunidad
 
-La tienda de Boulevard Punta Carretas acerca a Montevideo la experiencia completa de la marca. La investigación encontró venta online local de Polo Ralph Lauren solo a través de un multimarca (Club House), con un surtido acotado: 28 artículos, todos de hombre, con precios en USD. Según resultados de búsqueda, el sitio internacional de la marca incluye a Uruguay entre sus destinos de envío, pero no es un canal local. No se encontró un canal digital propio que extienda la experiencia de la tienda, muestre el surtido de hombre, mujer y accesorios y aproveche el stock del local.
+La tienda de Boulevard Punta Carretas acerca a Montevideo la experiencia completa de la marca. La investigación encontró venta online local de Polo Ralph Lauren solo a través de un multimarca (Club House), con un surtido acotado: 28 artículos, todos de hombre, con precios en USD. No se pudo confirmar que los sitios internacionales de la marca envíen a Uruguay (las fuentes se contradicen); aunque lo hicieran, no serían un canal local. No se encontró un canal digital propio que extienda la experiencia de la tienda, muestre el surtido de hombre, mujer y accesorios y aproveche el stock del local.
 
 ## Qué se presenta
 
