@@ -238,8 +238,9 @@ export function CheckoutFlow(props: CheckoutProps) {
   return (
     <div key="co-flow" className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-14">
       <div className="lg:col-span-7">
+        <Progress step={step} maxStep={maxStep} onGo={goTo} />
         {props.sandbox && (
-          <p className="mb-8 flex gap-3 border border-warning/30 bg-warning-bg p-4 text-[13.5px] text-warning"><IconAlert size={18} className="mt-0.5 shrink-0" />
+          <p className="mb-6 flex gap-3 border border-warning/30 sm:mb-8 bg-warning-bg p-4 text-[13.5px] text-warning"><IconAlert size={18} className="mt-0.5 shrink-0" />
             <span><strong>Modo de prueba.</strong> El pago se simula en una pasarela de pruebas: no se realizan cobros ni se solicitan datos de tarjeta.</span>
           </p>
         )}
@@ -430,10 +431,10 @@ export function CheckoutFlow(props: CheckoutProps) {
       </div>
 
       <aside aria-label="Resumen del pedido" className="lg:col-span-5">
-        <div className="border border-line bg-paper p-5 sm:p-6 lg:sticky lg:top-[calc(var(--header-h)+24px)]">
-          <h2 className="label-caps">Tu pedido {quote && <span className="text-muted">({quote.itemCount})</span>}</h2>
+        <div className="border border-line bg-paper p-5 sm:p-7 lg:sticky lg:top-6">
+          <h2 className="flex items-baseline justify-between gap-3"><span className="font-display text-[24px] leading-none">Tu pedido</span>{quote && <span className="text-[12px] tracking-[0.14em] text-muted uppercase">{quote.itemCount} {quote.itemCount === 1 ? "artículo" : "artículos"}</span>}</h2>
           {quote && quote.issues.length > 0 && <div className="mt-4 border border-warning/30 bg-warning-bg p-3 text-[13px] text-warning" role="alert">{quote.issues.map((i) => <p key={i}>{i}</p>)}<Link href="/bolsa" className="mt-1 inline-block underline">Revisar la bolsa</Link></div>}
-          {quote && <ul className={cx("mt-4 max-h-[340px] space-y-4 overflow-y-auto pr-1", loading && "opacity-60")}>
+          {quote && <ul className={cx("mt-3 max-h-[340px] space-y-4 overflow-y-auto pr-1 pt-2", loading && "opacity-60")}>
             {quote?.lines.map((l) => (
               <li key={l.variantId} className="flex gap-3">
                 <span className="relative shrink-0"><img src={l.image} alt="" className="aspect-[4/5] w-16 bg-cream object-contain" /><span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-navy-900 text-[11px] text-ivory">{l.qty}</span></span>
@@ -454,7 +455,7 @@ export function CheckoutFlow(props: CheckoutProps) {
               <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular">{formatPrice(quote.subtotal)}</dd></div>
               {quote.discount > 0 && <div className="flex justify-between text-success"><dt>Descuento ({quote.promo?.code})</dt><dd className="tabular">− {formatPrice(quote.discount)}</dd></div>}
               <div className="flex justify-between"><dt>{f.deliveryType === "pickup" ? "Retiro en tienda" : "Envío"}</dt><dd className="tabular">{quote.shippingCost === null ? <span className="text-muted">A calcular</span> : quote.shippingCost === 0 ? "Sin costo" : formatPrice(quote.shippingCost)}</dd></div>
-              <div className="flex justify-between border-t border-line pt-3 text-[17px]"><dt>Total</dt><dd className="tabular">{formatPrice(quote.total)}</dd></div>
+              <div className="flex items-baseline justify-between border-t border-line pt-4"><dt className="text-[13px] tracking-[0.14em] uppercase">Total</dt><dd key={quote.total} className="font-display text-[26px] leading-none tabular anim-fade">{formatPrice(quote.total)}</dd></div>
               <p className="text-[12px] text-muted">IVA incluido. Sin costos adicionales.</p>
             </dl>
           )}
@@ -470,17 +471,53 @@ function Step({ i, current: step, maxStep, onEdit, refs, children, summary }: {
   i: number; current: number; maxStep: number; onEdit: (i: number) => void; refs: React.RefObject<(HTMLElement | null)[]>; children: ReactNode; summary: ReactNode;
 }) {
   const done = i < step || (i <= maxStep && i !== step);
+  const active = i === step;
   return (
-    <section ref={(el) => { refs.current[i] = el; }} aria-labelledby={`step-${i}`} className="scroll-mt-[calc(var(--header-h)+16px)] border-b border-line py-7 first:pt-0">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id={`step-${i}`} className={cx("flex items-center gap-3 font-display text-[22px] sm:text-2xl", i > maxStep && "text-muted")}>
-          <span className={cx("grid size-7 shrink-0 place-items-center rounded-full border font-sans text-[12px]", done ? "border-navy-900 bg-navy-900 text-ivory" : i === step ? "border-ink" : "border-line-strong")}>{done ? <IconCheck size={14} /> : i + 1}</span>
-          {STEPS[i]}
+    <section ref={(el) => { refs.current[i] = el; }} aria-labelledby={`step-${i}`} data-active={active || undefined}
+      className={cx("scroll-mt-[calc(var(--header-h)+16px)] border-b border-line first:pt-0", active ? "py-7 sm:py-9" : "py-5 sm:py-6")}>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id={`step-${i}`} className={cx("flex items-baseline gap-4 font-display leading-tight transition-colors", active ? "text-[26px] sm:text-[30px]" : "text-[20px] sm:text-[22px]", i > maxStep && "text-muted")}>
+          <span className={cx("inline-flex w-7 shrink-0 font-sans text-[11px] tracking-[0.16em] tabular", done ? "text-navy-900" : "text-muted")} aria-hidden="true">
+            {done && !active ? <IconCheck size={14} className="translate-y-0.5" /> : String(i + 1).padStart(2, "0")}
+          </span>
+          <span>{STEPS[i]}{done && !active && <span className="sr-only"> (completado)</span>}</span>
         </h2>
-        {done && i !== step && <button type="button" onClick={() => onEdit(i)} className="text-[13px] underline underline-offset-4">Editar<span className="sr-only"> {STEPS[i]}</span></button>}
+        {done && !active && <button type="button" onClick={() => onEdit(i)} className="link-underline shrink-0 text-[13px]">Editar<span className="sr-only"> {STEPS[i]}</span></button>}
       </div>
-      {i === step ? <div className="mt-6 anim-fade">{children}</div> : done && summary ? <div className="mt-3 pl-10 text-[14px] text-ink-soft">{summary}</div> : null}
+      {active ? <div className="mt-7 pl-0 anim-swap sm:pl-11">{children}</div> : done && summary ? <div className="mt-2 pl-11 text-[14px] text-ink-soft">{summary}</div> : null}
     </section>
+  );
+}
+
+/** Indicador de progreso: los pasos ya completados se pueden revisar con un clic. */
+function Progress({ step, maxStep, onGo }: { step: number; maxStep: number; onGo: (i: number) => void }) {
+  return (
+    <nav aria-label="Progreso de la compra" className="mb-10">
+      <p className="mb-3 text-[12px] tracking-[0.14em] text-muted uppercase sm:hidden" aria-hidden="true">Paso {step + 1} de {STEPS.length} · <span className="text-ink">{STEPS[step]}</span></p>
+      <ol className="grid grid-cols-5 gap-1.5 sm:gap-3">
+        {STEPS.map((s, i) => {
+          const reached = i <= Math.max(step, maxStep);
+          const current = i === step;
+          const content = (
+            <>
+              <span className="block h-[2px] overflow-hidden bg-line">
+                <span className="block h-full origin-left bg-navy-900 transition-[scale] duration-500 ease-[var(--ease-out-expo)]" style={{ scale: reached ? "1 1" : "0 1" }} />
+              </span>
+              <span className={cx("mt-2.5 flex items-baseline gap-2 text-left text-[11px] tracking-[0.14em] uppercase max-sm:sr-only", current ? "text-ink" : reached ? "text-ink-soft" : "text-muted")}>
+                <span className="tabular">{String(i + 1).padStart(2, "0")}</span><span className="truncate">{s}</span>
+              </span>
+            </>
+          );
+          return (
+            <li key={s} className="min-w-0">
+              {reached && !current
+                ? <button type="button" onClick={() => onGo(i)} className="group block w-full hover:[&_.truncate]:underline hover:[&_.truncate]:underline-offset-4"><span className="sr-only">Volver al paso </span>{content}</button>
+                : <div aria-current={current ? "step" : undefined}>{content}</div>}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 

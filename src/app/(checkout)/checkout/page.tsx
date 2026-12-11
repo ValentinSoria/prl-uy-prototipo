@@ -14,7 +14,8 @@ export default async function Page() {
     : [];
   return (
     <>
-      <h1 className="display-md">Finalizar compra</h1>
+      <p className="eyebrow text-muted">Tu compra</p>
+      <h1 className="display-lg mt-3">Finalizar compra</h1>
       <CheckoutFlow
         methods={settings.payments.methods.filter((m) => m.enabled)}
         pickupEnabled={settings.pickup.enabled && locations.length > 0}

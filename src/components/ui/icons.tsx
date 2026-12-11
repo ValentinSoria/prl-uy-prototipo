@@ -12,6 +12,7 @@ export const IconBag = ({ size, ...p }: P) => (<svg {...base(size)} {...p}><path
 export const IconHeart = ({ size, filled, ...p }: P & { filled?: boolean }) => (
   <svg {...base(size)} {...p} fill={filled ? "currentColor" : "none"}><path d="M12 20s-7.5-4.6-7.5-10.1A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z" /></svg>
 );
+export const IconHome = ({ size, ...p }: P) => (<svg {...base(size)} {...p}><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4Z" /></svg>);
 export const IconUser = ({ size, ...p }: P) => (<svg {...base(size)} {...p}><circle cx="12" cy="8.5" r="3.75" /><path d="M4.5 20.5c1-3.8 4-5.75 7.5-5.75s6.5 1.95 7.5 5.75" /></svg>);
 export const IconClose = ({ size, ...p }: P) => (<svg {...base(size)} {...p}><path d="m6 6 12 12M18 6 6 18" /></svg>);
 export const IconMenu = ({ size, ...p }: P) => (<svg {...base(size)} {...p}><path d="M3.5 7h17M3.5 12h17M3.5 17h17" /></svg>);

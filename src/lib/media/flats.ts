@@ -443,7 +443,8 @@ const DETAIL_FOCUS: Record<string, [number, number, number]> = {
   wallet: [300, 400, 2.4], socks: [400, 300, 2.0],
 };
 
-export function renderFlat(spec: FlatSpec): string {
+/** `transparent`: sin el fondo crema, para componer looks tipo flat lay sobre otra superficie. */
+export function renderFlat(spec: FlatSpec, opts: { transparent?: boolean } = {}): string {
   const base = "#" + spec.hex.toLowerCase();
   const hex2 = spec.hex2 ? "#" + spec.hex2.toLowerCase() : null;
   const pattern = spec.pattern ?? "solid";
@@ -482,7 +483,7 @@ export function renderFlat(spec: FlatSpec): string {
     art = `<g transform="translate(400 500) scale(${k}) translate(${-fx} ${-fy})">${art}</g>`;
   }
   const title = (spec.title ?? "Ilustración técnica de producto").replace(/[<>&"]/g, "");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="${title}"><title>${title}</title><defs>${defs}</defs><rect width="800" height="1000" fill="${BG}"/>${art}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="${title}"><title>${title}</title><defs>${defs}</defs>${opts.transparent ? "" : `<rect width="800" height="1000" fill="${BG}"/>`}${art}</svg>`;
 }
 
 export function flatUrl(garment: string, view: FlatView, hex: string, hex2?: string | null, pattern?: string | null) {

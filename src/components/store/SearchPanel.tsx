@@ -76,9 +76,11 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="absolute inset-x-0 top-full border-b border-line bg-ivory anim-fade max-lg:fixed max-lg:inset-0 max-lg:top-0 max-lg:z-50 max-lg:overflow-y-auto">
-      <div className="container-x py-5 lg:py-8">
-        <form role="search" onSubmit={(e) => { e.preventDefault(); submit(query); }} className="flex items-center gap-3 border-b border-ink pb-2">
+    <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-b border-line bg-ivory text-ink [animation:mega-in_560ms_var(--ease-out-expo)_both] max-lg:fixed max-lg:inset-0 max-lg:top-0 max-lg:z-50 max-lg:max-h-none max-lg:pb-[calc(var(--tabbar-h)+24px)] max-lg:[animation:drawer-bottom_480ms_var(--ease-out-expo)_both]">
+      <div className="container-x py-5 lg:pb-12 lg:pt-10">
+        <form role="search" onSubmit={(e) => { e.preventDefault(); submit(query); }} className="group/search relative flex items-center gap-3 pb-2">
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-line-strong" />
+          <span aria-hidden className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-ink transition-transform duration-700 ease-[var(--ease-out-expo)] group-focus-within/search:scale-x-100" />
           <IconSearch size={22} className="text-muted" />
           <label htmlFor="buscador" className="sr-only">Buscar productos</label>
           <input
@@ -86,18 +88,22 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
             placeholder="Buscá por producto, color o categoría" autoComplete="off" enterKeyHint="search" maxLength={80}
             role="combobox" aria-expanded={options.length > 0} aria-controls={listId} aria-autocomplete="list"
             aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-            className="min-w-0 flex-1 bg-transparent py-2 font-display text-2xl placeholder:text-stone focus:outline-none lg:text-3xl"
+            className="min-w-0 flex-1 bg-transparent py-2 font-display text-[1.7rem] placeholder:text-stone focus:outline-none lg:text-[2.6rem]"
           />
-          <button type="button" onClick={onClose} className="grid size-10 place-items-center" aria-label="Cerrar búsqueda"><IconClose /></button>
+          <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-full t-ui transition-[background-color,rotate] hover:rotate-90 hover:bg-cream" aria-label="Cerrar búsqueda"><IconClose /></button>
         </form>
 
         <div id={listId} role="listbox" aria-label="Sugerencias" className="mt-6 grid gap-8 lg:grid-cols-12" aria-busy={loading}>
           {!data && (
             <div className="lg:col-span-12">
-              <p className="eyebrow text-muted">Búsquedas frecuentes</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {POPULAR.map((p) => (
-                  <li key={p}><button type="button" onClick={() => submit(p)} className="border border-line-strong px-3 py-1.5 text-[13px] hover:border-ink t-micro transition-colors">{p}</button></li>
+              <p className="index-label text-muted" data-index="—"><span>Búsquedas frecuentes</span></p>
+              <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-1">
+                {POPULAR.map((p, i) => (
+                  <li key={p} className="anim-rise" style={{ animationDelay: `${120 + i * 50}ms` }}>
+                    <button type="button" onClick={() => submit(p)} className="group/pop flex items-center gap-2 py-1.5 font-display text-[1.35rem] t-ui transition-opacity hover:opacity-70 lg:text-[1.6rem]">
+                      {p}<IconArrowRight size={16} className="-translate-x-1 opacity-0 t-ui transition-[opacity,translate] group-hover/pop:translate-x-0 group-hover/pop:opacity-100" />
+                    </button>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -109,11 +115,11 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
                 {data.products.length === 0 ? (
                   <p className="mt-3 text-muted">No encontramos productos para «{query.trim()}». Probá con otra palabra, por ejemplo «polo» o «lino».</p>
                 ) : (
-                  <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
+                  <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
                     {data.products.map((p) => (
                       <li key={p.slug}>
                         <Link {...optProps(`/producto/${p.slug}`)}>
-                          <div className="aspect-[4/5] bg-cream"><img src={p.image} alt="" className="size-full object-contain" loading="lazy" /></div>
+                          <div className="aspect-[4/5] overflow-hidden bg-cream"><img src={p.image} alt="" className="size-full object-contain t-ui transition-[scale] duration-700 hover:scale-[1.04]" loading="lazy" /></div>
                           <p className="mt-2 text-[14px] leading-snug">{p.name}</p>
                           <p className="text-[13px] text-muted">{p.color} · {formatPrice(p.price)}</p>
                         </Link>

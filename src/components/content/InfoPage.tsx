@@ -83,7 +83,7 @@ export async function InfoPage({ slug }: { slug: string }) {
   return (
     <div className="container-x pt-8">
       <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Ayuda", href: "/atencion-al-cliente" }, { label: page.title }]} />
-      <div className="mt-8 grid gap-10 lg:grid-cols-12">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <aside className="hidden lg:col-span-3 lg:block" aria-label="En esta página">
           {toc.length > 2 && (
             <nav className="sticky top-32 text-[14px]">
