@@ -16,7 +16,7 @@ export default function Page() {
       <nav aria-label="Tablas" className="mt-10 flex flex-wrap gap-2">
         {charts.map((c) => <a key={c.id} href={`#${c.id}`} className="border border-line px-4 py-2 text-[13px] hover:border-ink">{c.title.split(" · ")[0]} · {c.title.split(" · ")[1] ?? ""}</a>)}
       </nav>
-      <div className="mt-12 grid gap-16 lg:grid-cols-2">
+      <div className="mt-12 grid grid-cols-1 gap-16 lg:grid-cols-2">
         {charts.map((c) => <section key={c.id} id={c.id} className="scroll-mt-32"><SizeGuideTable chartId={c.id} /></section>)}
       </div>
     </div>

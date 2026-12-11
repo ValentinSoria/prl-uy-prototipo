@@ -6,7 +6,9 @@ import { getSettings, listLocations } from "@/lib/server/repositories/settings";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProductDetail, RecentlyViewed } from "@/components/product/ProductDetail";
 import { SizeGuideTable } from "@/components/product/SizeGuide";
-import { ProductRail } from "@/components/catalog/ProductRail";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { EditorialCarousel } from "@/components/home/EditorialCarousel";
+import { RevealText } from "@/components/motion/RevealText";
 import { formatPrice } from "@/lib/utils";
 import { siteUrl } from "@/lib/site";
 
@@ -79,15 +81,35 @@ export default async function ProductPage(props: PageProps<"/producto/[slug]">) 
         </div>
       </div>
       {look.length > 0 && (
-        <section aria-labelledby="completa" className="container-x pt-24">
-          <h2 id="completa" className="display-sm">Completá el look</h2>
-          <ProductRail products={look} listName="Completá el look" className="mt-8" />
+        <section aria-labelledby="completa" className="container-x pt-24 sm:pt-32">
+          <div className="grid gap-10 border-t border-line pt-12 lg:grid-cols-12 lg:gap-14">
+            <div className="lg:col-span-4">
+              <div className="lg:sticky lg:top-[calc(var(--header-h)+32px)]">
+                <p className="index-label text-muted" data-index="—" data-reveal="fade"><span>Shop the Look</span></p>
+                <RevealText id="completa" text="Completá el *look*" className="display-lg mt-5" />
+                <p data-reveal="fade" className="mt-5 max-w-sm text-ink-soft">Piezas pensadas para combinar con {product.name.toLowerCase()}. Elegí color y talle desde cada prenda, sin salir de esta página.</p>
+                <p data-reveal="fade" className="mt-6 text-[14px] text-muted">Con esta prenda, el look completo suma <span className="text-ink tabular">{formatPrice(product.price + look.reduce((t, p) => t + p.price, 0))}</span>.</p>
+              </div>
+            </div>
+            <ul data-reveal="stagger" className="grid grid-cols-2 gap-x-3 gap-y-12 sm:gap-x-6 lg:col-span-8 lg:grid-cols-3">
+              {look.map((p, i) => <li key={p.id} className="min-w-0"><ProductCard product={p} listName="Completá el look" index={i} /></li>)}
+            </ul>
+          </div>
         </section>
       )}
       {related.length > 0 && (
-        <section aria-labelledby="relacionados" className="container-x pt-20">
-          <h2 id="relacionados" className="display-sm">También te puede interesar</h2>
-          <ProductRail products={related} listName="Relacionados" className="mt-8" />
+        <section aria-labelledby="relacionados" className="pt-24 sm:pt-32">
+          <div className="container-x flex items-end justify-between gap-6">
+            <div>
+              <p className="index-label text-muted" data-index="—" data-reveal="fade"><span>Para seguir mirando</span></p>
+              <RevealText id="relacionados" text="También te puede interesar" className="display-md mt-4" />
+            </div>
+          </div>
+          <div className="mt-10">
+            <EditorialCarousel label="Productos relacionados">
+              {related.map((p, i) => <ProductCard key={p.id} product={p} listName="Relacionados" index={i} />)}
+            </EditorialCarousel>
+          </div>
         </section>
       )}
       <RecentlyViewed excludeId={product.id} />

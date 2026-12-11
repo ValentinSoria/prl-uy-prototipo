@@ -13,8 +13,8 @@ export default async function CheckoutLayout({ children }: { children: React.Rea
       <DemoBar />
       <header className="border-b border-line bg-ivory">
         <div className="container-x flex h-[var(--header-h)] items-center justify-between gap-4">
-          <Link href="/bolsa" className="text-[13px] underline underline-offset-4">Volver a la bolsa</Link>
-          <Link href="/" aria-label="Polo Ralph Lauren Uruguay — inicio" className="font-display text-[15px] tracking-[0.2em] text-navy-900 sm:text-[18px]">POLO RALPH LAUREN</Link>
+          <Link href="/bolsa" aria-label="Volver a la bolsa" className="link-underline whitespace-nowrap text-[13px]"><span aria-hidden="true">← </span><span className="sm:hidden">Bolsa</span><span className="max-sm:hidden">Volver a la bolsa</span></Link>
+          <Link href="/" aria-label="Polo Ralph Lauren Uruguay — inicio" className="whitespace-nowrap font-display text-[14px] tracking-[0.22em] text-navy-900 sm:text-[18px]">POLO RALPH LAUREN</Link>
           <span className="flex items-center gap-1.5 text-[12px] text-muted"><IconLock size={16} /><span className="max-sm:sr-only">Compra segura</span></span>
         </div>
       </header>
