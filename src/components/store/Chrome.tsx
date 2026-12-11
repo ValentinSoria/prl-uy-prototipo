@@ -46,7 +46,7 @@ export function AnnouncementBar({ messages }: { messages: { text: string; href?:
 export function Toaster() {
   const { toasts, dismissToast } = useStore();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 sm:bottom-6" role="status" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabbar-h)+16px)] z-[60] flex flex-col items-center gap-2 px-4 sm:bottom-[calc(var(--tabbar-h)+24px)]" role="status" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={cx("pointer-events-auto flex w-full max-w-md items-center gap-4 px-4 py-3 text-[14px] shadow-[0_6px_24px_-12px_rgba(12,27,54,0.45)] anim-rise", t.tone === "error" ? "bg-error text-white" : "bg-navy-900 text-ivory")}>
           <p className="flex-1">{t.message}</p>
@@ -80,7 +80,7 @@ export function ConsentBanner() {
   return (
     <>
       {show && !prefs && (
-        <div className="fixed inset-x-3 bottom-3 z-50 max-w-[460px] border border-line-strong bg-paper p-5 shadow-[0_10px_30px_-18px_rgba(12,27,54,0.5)] anim-rise sm:left-6 sm:bottom-6" role="region" aria-label="Preferencias de cookies">
+        <div className="fixed inset-x-3 bottom-[calc(var(--tabbar-h)+12px)] z-50 max-w-[460px] border border-line-strong bg-paper p-5 shadow-[0_10px_30px_-18px_rgba(12,27,54,0.5)] anim-rise sm:left-6 sm:bottom-[calc(var(--tabbar-h)+24px)]" role="region" aria-label="Preferencias de cookies">
           <p className="text-[14px] leading-relaxed text-ink-soft">
             Usamos cookies esenciales para que el sitio funcione y, si nos autorizás, cookies de medición para entender cómo se usa. <Link href="/privacidad#cookies" className="link-text">Más información</Link>
           </p>
@@ -104,7 +104,7 @@ export function ConsentBanner() {
   );
 }
 
-/** Activa la animación de aparición de los bloques `.reveal` al entrar en pantalla (incluye contenido agregado después). */
+/** Activa los revelados (`.reveal` y `[data-reveal]`) al entrar en pantalla, incluido el contenido agregado después. */
 export function RevealObserver() {
   useEffect(() => {
     if (!("IntersectionObserver" in window)) {
@@ -113,12 +113,12 @@ export function RevealObserver() {
     }
     const io = new IntersectionObserver((entries) => {
       for (const en of entries) if (en.isIntersecting) { en.target.classList.add("is-visible"); io.unobserve(en.target); }
-    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.02 });
     let raf = 0;
     const seen = new WeakSet<Element>();
     const scan = () => {
       raf = 0;
-      document.querySelectorAll<HTMLElement>(".reveal:not(.is-visible)").forEach((e) => { if (!seen.has(e)) { seen.add(e); io.observe(e); } });
+      document.querySelectorAll<HTMLElement>(".reveal:not(.is-visible), [data-reveal]:not(.is-visible)").forEach((e) => { if (!seen.has(e)) { seen.add(e); io.observe(e); } });
     };
     scan();
     const mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(scan); });
